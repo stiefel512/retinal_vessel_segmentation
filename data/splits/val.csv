@@ -1,0 +1,4 @@
+image,mask,label
+data\preprocessed\23_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\23_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\23_manual1.gif
+data\preprocessed\37_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\37_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\37_manual1.gif
+data\preprocessed\28_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\28_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\28_manual1.gif

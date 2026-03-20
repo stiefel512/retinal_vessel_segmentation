@@ -1,0 +1,75 @@
+# Experiment
+experiment:
+  name: retina_vessel_unet
+  seed: 42
+  output_dir: experiments/experiment1
+
+# data
+data:
+  data_dir: data
+  dataset:
+    name: DRIVE
+    root: C:\Users\stief\data\DRIVE
+  crop_size: [128, 128]
+  crops_per_image: 64
+  augmentations:
+    rotations:
+      enabled: true
+      range: [-180, 180]
+    horizontal_flip:
+      enabled: true
+    vertical_flip:
+      enabled: true
+    elastic_deformation:
+      enabled: true
+    color_jitter:
+      enabled: true
+    gamma_correction:
+      enabled: true
+
+# Preprocessing
+preprocessing:
+  clahe:
+    enabled: true
+    clip_limit: 2.0
+    tile_grid_size: [8, 8]
+    channel: green
+  normalization:
+    method: z-score
+
+# Model
+model:
+  name: unet
+  num_levels: 4
+  base_channels: 32
+  norm: batch
+
+# Training
+training:
+  batch_size: 4
+  num_workers: 0
+  max_epochs: 100
+  loss:
+    name: weighted_bce       # weighted_bce | dice | combo | focal
+    pos_weight: 5.0          # class imbalance weight for positive pixels (weighted_bce, combo)
+    bce_weight: 0.5          # weight of BCE vs Dice in combo loss
+    smooth: 1.0              # smoothing factor for Dice (dice, combo)
+    alpha: 0.25              # focal loss weighting factor (focal)
+    gamma: 2.0               # focal loss focusing parameter (focal)
+
+# Optimizer
+optimizer:
+  name: AdamW
+  lr: 1e-4
+  momentum: 0.9
+  weight_decay: 1e-4
+
+# Scheduler
+scheduler:
+  name: CosineAnnealingLR
+  T_max: 100
+  eta_min: 1e-6
+
+metrics:
+  threshold: 0.5
+  

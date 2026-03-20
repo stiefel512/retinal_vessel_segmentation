@@ -1,0 +1,15 @@
+image,mask,label
+data\preprocessed\40_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\40_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\40_manual1.gif
+data\preprocessed\26_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\26_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\26_manual1.gif
+data\preprocessed\35_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\35_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\35_manual1.gif
+data\preprocessed\25_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\25_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\25_manual1.gif
+data\preprocessed\30_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\30_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\30_manual1.gif
+data\preprocessed\34_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\34_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\34_manual1.gif
+data\preprocessed\36_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\36_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\36_manual1.gif
+data\preprocessed\39_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\39_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\39_manual1.gif
+data\preprocessed\27_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\27_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\27_manual1.gif
+data\preprocessed\33_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\33_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\33_manual1.gif
+data\preprocessed\38_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\38_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\38_manual1.gif
+data\preprocessed\31_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\31_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\31_manual1.gif
+data\preprocessed\22_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\22_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\22_manual1.gif
+data\preprocessed\32_training.npy,C:\Users\stief\data\DRIVE\DRIVE\training\mask\32_training_mask.gif,C:\Users\stief\data\DRIVE\DRIVE\training\1st_manual\32_manual1.gif
