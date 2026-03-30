@@ -10,8 +10,7 @@ data:
   dataset:
     name: DRIVE
     root: C:\Users\stief\data\DRIVE
-  crop_size: [128, 128]
-  crops_per_image: 64
+  crop_size: [256, 256]
   augmentations:
     rotations:
       enabled: true
@@ -21,7 +20,7 @@ data:
     vertical_flip:
       enabled: true
     elastic_deformation:
-      enabled: true
+      enabled: false
     color_jitter:
       enabled: true
     gamma_correction:
@@ -41,17 +40,20 @@ preprocessing:
 model:
   name: unet
   num_levels: 4
-  base_channels: 32
-  norm: batch
+  base_channels: 64
+  norm: instance
 
 # Training
 training:
-  batch_size: 4
+  batch_size: 1
   num_workers: 0
   max_epochs: 100
+  crops_per_image: 64
+  gradient_accumulation_steps: 2
+  mixed_precision: true
   loss:
-    name: weighted_bce       # weighted_bce | dice | combo | focal
-    pos_weight: 5.0          # class imbalance weight for positive pixels (weighted_bce, combo)
+    name: dice               # weighted_bce | dice | combo | focal
+    pos_weight: 8.0          # class imbalance weight for positive pixels (weighted_bce, combo)
     bce_weight: 0.5          # weight of BCE vs Dice in combo loss
     smooth: 1.0              # smoothing factor for Dice (dice, combo)
     alpha: 0.25              # focal loss weighting factor (focal)

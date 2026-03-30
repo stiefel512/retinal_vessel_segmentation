@@ -19,7 +19,7 @@ from training.utils import (
 
 from model.model import build_model
 
-def train_one_epoch(model, loader, optimizer, loss_fn, dice_metric, scaler, device):
+def train_one_epoch(model, loader, optimizer, loss_fn, dice_metric, scaler, device, grad_accum_steps=1, mixed_precision=True):
     """Run one training epoch.
 
     Returns:
@@ -27,25 +27,28 @@ def train_one_epoch(model, loader, optimizer, loss_fn, dice_metric, scaler, devi
     """
     model.train()
     total_loss = 0.0
-    amp_dtype = torch.float16 if device.type == "cuda" else torch.bfloat16
 
-    for batch in tqdm(loader, desc="Training"):
+    optimizer.zero_grad()
+    for i, batch in enumerate(tqdm(loader, desc="Training")):
         images = batch["image"].to(device)
         labels = batch["label"].to(device)
         masks = batch["mask"].to(device).bool()
 
-        optimizer.zero_grad()
-        with torch.autocast(device_type=device.type, dtype=amp_dtype):
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=mixed_precision):
             logits = model(images)
             loss = loss_fn(logits, labels, masks)
-        scaler.scale(loss).backward()
-        scaler.step(optimizer)
-        scaler.update()
+        scaler.scale(loss / grad_accum_steps).backward()
 
         total_loss += loss.item()
 
         preds = torch.sigmoid(logits)
         dice_metric.update(preds[masks], labels[masks].long())
+
+        is_last_batch = (i + 1 == len(loader))
+        if (i + 1) % grad_accum_steps == 0 or is_last_batch:
+            scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad()
 
     mean_loss = total_loss / len(loader)
     dice = dice_metric.compute().item()
@@ -54,7 +57,7 @@ def train_one_epoch(model, loader, optimizer, loss_fn, dice_metric, scaler, devi
     return mean_loss, dice
 
 
-def validate_one_epoch(model, loader, loss_fn, dice_metric, auroc_metric, auprc_metric, stat_metric, device):
+def validate_one_epoch(model, loader, loss_fn, dice_metric, auroc_metric, auprc_metric, stat_metric, device, mixed_precision=True):
     """Run one validation epoch.
 
     Returns:
@@ -63,14 +66,13 @@ def validate_one_epoch(model, loader, loss_fn, dice_metric, auroc_metric, auprc_
     model.eval()
     total_loss = 0.0
 
-    amp_dtype = torch.float16 if device.type == "cuda" else torch.bfloat16
     with torch.no_grad():
         for batch in tqdm(loader, desc="Validation"):
             images = batch["image"].to(device)
             labels = batch["label"].to(device)
             masks = batch["mask"].to(device).bool()
 
-            with torch.autocast(device_type=device.type, dtype=amp_dtype):
+            with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=mixed_precision):
                 logits = model(images)
                 loss = loss_fn(logits, labels, masks)
             total_loss += loss.item()
@@ -144,7 +146,8 @@ def train(cfg: OmegaConf) -> None:
     print("Built scheduler: ", cfg.scheduler.name)
 
     # Build the gradient scaler for mixed precision training
-    scaler = torch.amp.GradScaler(device.type)
+    mixed_precision = cfg.training.get("mixed_precision", True)
+    scaler = torch.amp.GradScaler(device.type, enabled=mixed_precision)
 
     # Build the loss function
     loss_fn = get_loss_fn(cfg)
@@ -167,10 +170,11 @@ def train(cfg: OmegaConf) -> None:
     for epoch in range(cfg.training.max_epochs):
         print(f"Epoch {epoch+1}/{cfg.training.max_epochs}")
         # Train for one epoch
-        train_loss, train_dice = train_one_epoch(model, train_loader, optimizer, loss_fn, dice_metric_train, scaler, device)
+        grad_accum_steps = cfg.training.get("gradient_accumulation_steps", 1)
+        train_loss, train_dice = train_one_epoch(model, train_loader, optimizer, loss_fn, dice_metric_train, scaler, device, grad_accum_steps, mixed_precision)
 
         # Validate for one epoch
-        val_loss, val_dice, auroc, auprc, sensitivity, specificity = validate_one_epoch(model, val_loader, loss_fn, dice_metric_val, auroc_metric, auprc_metric, stat_metric, device)
+        val_loss, val_dice, auroc, auprc, sensitivity, specificity = validate_one_epoch(model, val_loader, loss_fn, dice_metric_val, auroc_metric, auprc_metric, stat_metric, device, mixed_precision)
 
         # Step the scheduler
         scheduler.step()

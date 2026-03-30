@@ -57,7 +57,6 @@ def preprocess_drive(data_dir: Path, output_dir: Path, cfg) -> None:
         raise FileNotFoundError(f"Expected 'training' directory not found under {drive_root}")
 
     images_dir = training_root / "images"
-    fov_dir = training_root / "mask"
 
     image_files = sorted(images_dir.glob("*.tif"))
     if not image_files:
@@ -76,16 +75,12 @@ def preprocess_drive(data_dir: Path, output_dir: Path, cfg) -> None:
         )
 
     for img_path in image_files:
-        sample_id = img_path.name.split("_")[0]
-        fov_path = fov_dir / f"{sample_id}_training_mask.gif"
-
         image = Image.open(img_path).convert("RGB")
-        fov_mask = np.array(Image.open(fov_path).convert("L")) if fov_path.exists() else None
 
         if clahe is not None:
             image = clahe(image)
 
-        arr = zscore_normalize(np.array(image), fov_mask)
+        arr = np.array(image).astype(np.float32)
 
         out_path = output_dir / f"{img_path.stem}.npy"
         np.save(out_path, arr)

@@ -11,6 +11,7 @@ from torch.utils.data import Dataset
 from torchvision.transforms.functional import to_tensor
 
 from data.transforms import ElasticDeformation, FloatColorAugment, SpatialAugment
+from utils.preprocess import zscore_normalize
 
 
 class RetinalVesselDataset(Dataset):
@@ -34,6 +35,8 @@ class RetinalVesselDataset(Dataset):
     3. Flips / rotation (``spatial_augment``) — applied jointly to crop.
     4. Elastic deformation (``elastic_deform``) — applied jointly to crop.
     5. Colour augmentations (``transform``) — applied to float32 image only.
+    6. Z-score normalisation — applied last so statistics reflect the final
+       augmented pixel values; uses FOV label pixels only when available.
 
     Args:
         image_paths:     Paths to the RGB fundus images.
@@ -186,6 +189,10 @@ class RetinalVesselDataset(Dataset):
         if self.transform is not None:
             image = self.transform(image)
 
+        # 6. Z-score normalisation — must come after all colour augmentations
+        fov_mask = np.array(mask)
+        image = zscore_normalize(image if isinstance(image, np.ndarray) else np.array(image).astype(np.float32), fov_mask)
+
         sample: dict[str, torch.Tensor] = {
             "image": torch.from_numpy(np.ascontiguousarray(image.transpose(2, 0, 1))),
             "mask": to_tensor(mask),
@@ -278,7 +285,7 @@ def build_dataset(
         elastic_deform = ElasticDeformation()
 
     crop_size = cfg.data.crop_size[0]  # square crop
-    crops_per_image = int(cfg.data.get("crops_per_image", 64))
+    crops_per_image = int(cfg.training.get("crops_per_image", 64))
 
     return RetinalVesselDataset(
         image_paths=image_paths,
